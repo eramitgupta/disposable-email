@@ -1,130 +1,208 @@
+<div align="center">
+
 # 📧 Disposable Email Blocklist
 
-A regularly maintained and **clean list of disposable (temporary) email domains** used to prevent fake signups, spam accounts, and abuse across applications.
+**A clean, daily-updated list of disposable (temporary) email domains.**
+Stop fake signups, spam accounts and free-trial abuse before they reach your database.
 
-This repository aggregates multiple trusted open-source sources into one **normalized, duplicate-free** blocklist.
+[![Domains](https://img.shields.io/badge/domains-149%2C000%2B-orange)](disposable_email.txt)
+[![Updated daily](https://img.shields.io/badge/updated-daily-brightgreen)](../../actions)
+[![Last commit](https://img.shields.io/github/last-commit/eramitgupta/disposable-email)](../../commits/main)
+[![Stars](https://img.shields.io/github/stars/eramitgupta/disposable-email?style=social)](../../stargazers)
 
-Already contains **110,880+ disposable email domains! 🔥**
-This list is **updated automatically every day** using GitHub Actions.
-
----
-
-## 🔎 Why This Blocklist?
-
-Disposable email services are commonly used for:
-
-* Creating spam or bot accounts
-* Abusing free trials and coupons
-* Fake signups to bypass verification
-* Misusing services with anonymous identities
-
-Blocking such domains helps you:
-
-✔️ Reduce spam  
-✔️ Prevent fake accounts  
-✔️ Improve user authenticity  
-✔️ Strengthen platform security  
+</div>
 
 ---
 
-## 📂 What’s Inside?
+## Contents
 
-### **`disposable_email.txt`**
+- [What is it?](#what-is-it)
+- [Files](#files)
+- [Quick start](#quick-start)
+- [Ready-made packages](#ready-made-packages)
+- [Use cases](#use-cases)
+- [How the list is built](#how-the-list-is-built)
+- [Contributing](#contributing)
+- [Support](#support)
 
-A plain-text list of disposable email domains — one per line.
+---
 
-Highlights:
+## What is it?
 
-* Clean & normalized
-* Zero duplicates
-* Automatically refreshed daily
-* Multi-source aggregated
+Disposable email services hand out throwaway inboxes that people use to:
 
-Example preview:
+- create spam or bot accounts
+- abuse free trials, coupons and referral rewards
+- get past email verification
+- hide behind anonymous identities
 
-```
+This repository combines several trusted open-source lists into **one normalized, duplicate-free blocklist** with **<!-- domain-count -->149,000+<!-- /domain-count --> domains**. A GitHub Action rebuilds it **every day**, so you always get fresh data without maintaining anything yourself.
+
+---
+
+## Files
+
+| File | Format | Use it for |
+| --- | --- | --- |
+| [`disposable_email.txt`](disposable_email.txt) | Plain text, one domain per line | The simplest option for almost any language |
+| [`disposable_email.json`](disposable_email.json) | JSON | Apps and tools that prefer to parse JSON |
+| [`manual_domains.txt`](manual_domains.txt) | Plain text, one domain per line | Hand-added domains that survive every daily rebuild |
+
+Preview of `disposable_email.txt`:
+
+```text
 mailinator.com
 tempmail.net
 10minutemail.com
 guerrillamail.com
 ```
 
----
-
-## 🚀 Use Cases
-
-You can use this blocklist in **any backend, API, or validation workflow**.
-
-### Ideal For:
-
-* **Web Applications** → Block disposable emails during user signup or account creation
-* **APIs** → Validate incoming email addresses before processing
-* **SaaS Products** → Prevent free trial abuse and fake account registrations
-* **E-commerce Platforms** → Reduce fraudulent or duplicate orders
-* **Authentication Systems** → Improve email verification & security
-* **Marketing Platforms** → Clean mailing lists and improve deliverability
-* **Fintech / Banking** → Enhance KYC by filtering low-trust email domains
-* **Gaming Platforms** → Stop fake player accounts & reward abuse
-* **Developer Tools** → Integrate the list into CI/CD pipelines or validation libraries
+Every domain is lowercase, trimmed and unique, with no comments or empty lines.
 
 ---
 
-# 🚀 Laravel Package
+## Quick start
 
-Looking for a ready-to-use Laravel solution?
+Always use the raw file, and cache it on your side instead of downloading it on every request.
 
-Use **erag/laravel-disposable-email**, built on top of this blocklist to detect and block disposable email addresses with powerful validation and runtime features.
+```text
+https://raw.githubusercontent.com/eramitgupta/disposable-email/main/disposable_email.txt
+https://raw.githubusercontent.com/eramitgupta/disposable-email/main/disposable_email.json
+```
 
-### Features
+**Download it**
 
-- ✅ 110,880+ disposable domains
-- ✅ Laravel Validation Rule
-- ✅ Runtime Email Detection
-- ✅ Helper & Facade Support
-- ✅ Custom Blacklist & Whitelist
-- ✅ Automatic Domain Sync
-- ✅ Caching Support
-- ✅ Blade Directives
-- ✅ Domain Statistics
-- ✅ Laravel 10, 11, 12 & 13
+```bash
+curl -fsSL -o disposable_email.txt \
+  https://raw.githubusercontent.com/eramitgupta/disposable-email/main/disposable_email.txt
+```
 
-### Install
+**Check an email (Python)**
+
+```python
+blocked = set(open("disposable_email.txt").read().split())
+
+def is_disposable(email: str) -> bool:
+    domain = email.rsplit("@", 1)[-1].strip().lower()
+    parts = domain.split(".")
+    # Also catch subdomains such as inbox.mailinator.com
+    return any(".".join(parts[i:]) in blocked for i in range(len(parts) - 1))
+```
+
+**Check an email (JavaScript)**
+
+```js
+const res = await fetch(
+  "https://raw.githubusercontent.com/eramitgupta/disposable-email/main/disposable_email.txt"
+);
+const blocked = new Set((await res.text()).split("\n").filter(Boolean));
+
+const isDisposable = (email) => {
+  const parts = email.split("@").pop().trim().toLowerCase().split(".");
+  return parts.some((_, i) => i < parts.length - 1 && blocked.has(parts.slice(i).join(".")));
+};
+```
+
+> [!TIP]
+> Refresh your local copy once a day, which matches how often the list changes.
+
+---
+
+## Ready-made packages
+
+Prefer not to wire it up yourself? These packages are built on this blocklist and add validation rules, caching, syncing and more.
+
+### Laravel (PHP): `erag/laravel-disposable-email`
+
+For Laravel 10, 11, 12 and 13.
 
 ```bash
 composer require erag/laravel-disposable-email
 ```
 
-### Resources
+- ✅ Validation rule, helper, facade and Blade directives
+- ✅ Custom blacklist and whitelist
+- ✅ Automatic sync from this list, caching and domain statistics
 
-- 📦 Package: https://github.com/eramitgupta/laravel-disposable-email
-- 📖 Documentation: https://erag.in/laravel-disposable-email/
-- 📦 Packagist: https://packagist.org/packages/erag/laravel-disposable-email
+📦 [GitHub](https://github.com/eramitgupta/laravel-disposable-email) · 📖 [Documentation](https://erag.in/laravel-disposable-email/) · 📦 [Packagist](https://packagist.org/packages/erag/laravel-disposable-email)
 
-> This repository provides the disposable email domain list, while the Laravel package offers validation rules, runtime detection, caching, synchronization, and developer-friendly APIs.
+### Laravel Rust: `laravel-rust-disposable-email`
 
-## 🔄 Automatic Updates
+The same protection for [Laravel Rust](https://laravel.com/rust) applications.
 
-The list is **automatically rebuilt and committed daily** using GitHub Actions.
+```bash
+cargo add laravel-rust-disposable-email
+```
 
-This ensures:
+```rust
+use erag_disposable::disposable_email;
 
-* Always fresh data
-* No manual maintenance
-* Consistent accuracy
+#[validate(bail, required, email, disposable_email())]
+pub email: String,
+```
 
-Manual additions that must survive the daily rebuild should be added to
-`manual_domains.txt`. The workflow merges that file with the downloaded sources
-before regenerating `disposable_email.txt` and `disposable_email.json`.
+- ✅ Built-in list that works with no download
+- ✅ Typed validation rule and the `Disposable` facade for runtime checks
+- ✅ Daily sync from this list with `laravel erag:sync-disposable-email-list`
+- ✅ Custom blacklist, whitelist, subdomain blocking and caching
+
+📦 [GitHub](https://github.com/eramitgupta/laravel-rust-disposable-email) · 📖 [Documentation](https://erag.in/laravel-rust-disposable-email/) · 📦 [crates.io](https://crates.io/crates/laravel-rust-disposable-email) · 📚 [docs.rs](https://docs.rs/laravel-rust-disposable-email)
 
 ---
 
-## 🤝 Contributing
+## Use cases
 
-Contributions are welcome!
-Please ensure new domains are **valid**, **truly disposable**, and **not false positives**.
+| Where | What it prevents |
+| --- | --- |
+| Web apps | Disposable emails at signup and account creation |
+| APIs | Bad addresses before you process a request |
+| SaaS | Free-trial abuse and fake registrations |
+| E-commerce | Fraudulent and duplicate orders |
+| Authentication | Weak email verification |
+| Marketing | Bounces on mailing lists, improving deliverability |
+| Fintech and banking | Low-trust emails during KYC |
+| Gaming | Fake player accounts and reward abuse |
+| Developer tools | Unchecked emails in CI/CD and validation libraries |
 
 ---
 
-## ⭐ Support
+## How the list is built
 
-If this blocklist helps reduce spam or improve your product, consider giving the repo a ⭐ star.
+Every day a GitHub Action:
+
+1. 📥 downloads the latest domains from several trusted open-source sources
+2. ➕ merges in [`manual_domains.txt`](manual_domains.txt)
+3. 🧹 normalizes every entry (lowercase, trimmed, valid domain names only)
+4. 🔍 removes duplicates and invalid entries
+5. 📦 regenerates `disposable_email.txt` and `disposable_email.json`
+6. 🚀 commits the result to `main`
+
+No manual maintenance, and always fresh data.
+
+---
+
+## Contributing
+
+Contributions are welcome. Please keep the list accurate.
+
+**Add a domain**: add it to [`manual_domains.txt`](manual_domains.txt), one per line, and open a pull request. Edits made directly to `disposable_email.txt` are overwritten by the next daily rebuild.
+
+**Report a false positive**: if a real email provider is on the list, [open an issue](../../issues/new) with the domain and a link that shows it's a genuine provider.
+
+Before you submit, make sure every domain is:
+
+- ✔️ a valid domain name
+- ✔️ truly disposable or temporary
+- ✔️ not a legitimate email provider
+
+---
+
+## Support
+
+If this blocklist helps you cut spam or protect your product, please give the repository a ⭐. It helps others find it.
+
+<div align="center">
+
+Made with ❤️ by [Er Amit Gupta](https://github.com/eramitgupta)
+
+</div>
