@@ -65,11 +65,6 @@ Every domain is lowercase, trimmed and unique, with no comments or empty lines.
 
 Always use the raw file, and cache it on your side instead of downloading it on every request.
 
-```text
-https://raw.githubusercontent.com/eramitgupta/disposable-email/main/disposable_email.txt
-https://raw.githubusercontent.com/eramitgupta/disposable-email/main/disposable_email.json
-```
-
 **Download it**
 
 ```bash
