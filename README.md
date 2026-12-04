@@ -182,8 +182,6 @@ Contributions are welcome. Please keep the list accurate.
 
 **Add a domain**: add it to [`manual_domains.txt`](manual_domains.txt), one per line, and open a pull request. Edits made directly to `disposable_email.txt` are overwritten by the next daily rebuild.
 
-**Report a false positive**: if a real email provider is on the list, [open an issue](../../issues/new) with the domain and a link that shows it's a genuine provider.
-
 Before you submit, make sure every domain is:
 
 - ✔️ a valid domain name
